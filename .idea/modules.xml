@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/AlgoDemo/AlgoDemo.iml" filepath="$PROJECT_DIR$/AlgoDemo/AlgoDemo.iml" />
+      <module fileurl="file://$PROJECT_DIR$/HEX_training_November-.iml" filepath="$PROJECT_DIR$/HEX_training_November-.iml" />
+      <module fileurl="file://$PROJECT_DIR$/JavaConcepts/JavaConcepts.iml" filepath="$PROJECT_DIR$/JavaConcepts/JavaConcepts.iml" />
+      <module fileurl="file://$PROJECT_DIR$/LMS/LMS.iml" filepath="$PROJECT_DIR$/LMS/LMS.iml" />
+      <module fileurl="file://$PROJECT_DIR$/project 1/project 1.iml" filepath="$PROJECT_DIR$/project 1/project 1.iml" />
+    </modules>
+  </component>
+</project>
