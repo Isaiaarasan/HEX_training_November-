@@ -2,7 +2,7 @@ package com.model;
 
 import java.time.LocalDate;
 
-public class LearnerCourse { // Enroll
+public class LearnerCourse {
     private Learner learner;
     private Course course;
     private LocalDate dateOfEnroll;
@@ -13,7 +13,9 @@ public class LearnerCourse { // Enroll
     public LearnerCourse() {
     }
 
-    public LearnerCourse(Learner learner, LocalDate dateOfEnroll, Course course, double amountPaid, String coupon, int discount) {
+    public LearnerCourse(Learner learner, LocalDate dateOfEnroll,
+                         Course course, double amountPaid,
+                         String coupon, int discount) {
         this.learner = learner;
         this.dateOfEnroll = dateOfEnroll;
         this.course = course;

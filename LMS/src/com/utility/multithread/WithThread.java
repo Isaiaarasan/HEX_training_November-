@@ -1,16 +1,16 @@
-package com.utility.mutithread;
+package com.utility.multithread;
 
 public class WithThread {
     void main() throws InterruptedException {
         long startTime = System.currentTimeMillis(); // this is done by main thread
         // Create a custom thread to upload java videos
         Thread t1 = new Thread(() -> {
-                try {
-                    uploadVideos("JAVA");
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-            });  // T1
+            try {
+                uploadVideos("JAVA");
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });  // T1
 
         // Create a custom thread to upload SQL videos
         Thread t2 = new Thread(() -> {

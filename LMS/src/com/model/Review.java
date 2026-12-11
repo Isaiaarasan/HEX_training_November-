@@ -10,7 +10,8 @@ public class Review {
     public Review() {
     }
 
-    public Review(long id, double rating, String reviewText, Learner learner, Course course) {
+    public Review(long id, double rating, String reviewText,
+                  Learner learner, Course course) {
         this.id = id;
         this.rating = rating;
         this.reviewText = reviewText;

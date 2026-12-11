@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 public class SampleTest {
 
     @Test
-     void sampleTest(){
-        Assertions.assertEquals(5,2+3);
-     }
+    void sampleTest() {
+        Assertions.assertEquals(5, 2 + 3);
+    }
 }
