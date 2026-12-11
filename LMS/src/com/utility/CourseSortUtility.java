@@ -5,8 +5,8 @@ import com.dto.CourseDto;
 import java.util.Comparator;
 
 /*
-* This class will provide the logic for sorting
-* */
+ * This class will provide the logic for sorting
+ * */
 public class CourseSortUtility implements Comparator<CourseDto> {
 
     @Override

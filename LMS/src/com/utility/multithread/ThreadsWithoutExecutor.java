@@ -1,8 +1,8 @@
-package com.utility.mutithread;
+package com.utility.multithread;
 
 public class ThreadsWithoutExecutor {
     String[] emails = {"harry@gmail.com", "ron@gmail.com", "hermione@gmail.com",
-    "neville@gmail.com", "ginni@gmail.com"};
+            "neville@gmail.com", "ginni@gmail.com"};
 
     void main() throws InterruptedException {
         for(String email : emails){
@@ -13,7 +13,7 @@ public class ThreadsWithoutExecutor {
                     throw new RuntimeException(e);
                 }
             });
-             t.start();
+            t.start();
         }
     }
 

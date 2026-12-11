@@ -12,7 +12,7 @@ public class LearnerController {
     Scanner sc = new Scanner(System.in);
     LearnerDao learnerDao = new LearnerDaoImpl();
 
-    public void process() {
+    public void process(String username) {
         while(true){
             IO.println("--------------Learner Dashboard-----------");
             IO.println("1 to see all enrolled courses"); // do this

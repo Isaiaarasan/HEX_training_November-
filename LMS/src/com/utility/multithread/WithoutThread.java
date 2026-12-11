@@ -1,4 +1,4 @@
-package com.utility.mutithread;
+package com.utility.multithread;
 
 public class WithoutThread {
 

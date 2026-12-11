@@ -11,7 +11,8 @@ public class Instructor {
     public Instructor() {
     }
 
-    public Instructor(long id, String name, double salary, User user, Contact contact, Address address) {
+    public Instructor(long id, String name, double salary,
+                      User user, Contact contact, Address address) {
         this.id = id;
         this.name = name;
         this.salary = salary;

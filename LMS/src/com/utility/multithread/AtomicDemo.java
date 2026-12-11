@@ -1,16 +1,15 @@
-package com.utility.mutithread;
+package com.utility.multithread;
 
-public class SynchronizedDemo {
-    static long count = 0;
+import java.util.concurrent.atomic.AtomicInteger;
 
-    synchronized static void increment(){
-        count++;
-    }
+public class AtomicDemo { // this is an alternative to Synchronized...
+    AtomicInteger count = new AtomicInteger(0);
+
     void main() throws InterruptedException {
         // Runnable interface allows u to define the task for ur threads
         Runnable task = () -> {
             for(int i=0;i<100000;i++){
-                increment();
+                count.incrementAndGet();
             }
         };
         Thread t1 = new Thread(task);

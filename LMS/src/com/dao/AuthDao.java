@@ -11,7 +11,7 @@ public interface AuthDao {
 // if the method does not give you what u desire, just throw the exception
 
 /*
-* Checked Exception
-* -- force try-catch instantly
-* -- make handling optional *************** RuntimeException
-* */
+ * Checked Exception
+ * -- force try-catch instantly
+ * -- make handling optional *************** RuntimeException
+ * */
