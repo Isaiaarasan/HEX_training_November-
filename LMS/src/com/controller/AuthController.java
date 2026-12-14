@@ -18,6 +18,7 @@ public class AuthController {
     Scanner sc = new Scanner(System.in);
     AdminController adminController = new AdminController();
     LearnerController learnerController = new LearnerController();
+    InstructorController instructorController = new InstructorController();
     public void displayMenu(){
         IO.println("----------LOGIN------------");
         IO.println("1 to Login");
@@ -38,7 +39,9 @@ public class AuthController {
                 case Role.LEARNER -> {
                     learnerController.process(username);
                 }
-                case Role.INSTRUCTOR -> {}
+                case Role.INSTRUCTOR -> {
+                    instructorController.process(username);
+                }
                 case Role.ADMIN -> {
                     while(true){
                         adminController.displayMenu();
