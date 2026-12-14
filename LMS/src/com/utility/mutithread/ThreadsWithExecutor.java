@@ -1,4 +1,4 @@
-package com.utility.multithread;
+package com.utility.mutithread;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

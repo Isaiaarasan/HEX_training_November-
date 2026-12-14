@@ -10,8 +10,7 @@ public class Course {
     public Course() {
     }
 
-    public Course(long id, String name, double fee,
-                  Instructor instructor, Department department) {
+    public Course(long id, String name, double fee, Instructor instructor, Department department) {
         this.id = id;
         this.name = name;
         this.fee = fee;

@@ -1,12 +1,10 @@
-package com.utility.multithread;
+package com.utility.mutithread;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
-public class ConcurrentHashMapDemo {
-
-    static Map<Integer, String> map = new ConcurrentHashMap<>();
+public class HashMapDemo {
+    static Map<Integer, String> map = new HashMap<>();
 
     void main() throws InterruptedException {
 
