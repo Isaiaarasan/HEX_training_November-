@@ -4,7 +4,9 @@ import com.dao.LearnerDao;
 import com.dao.impl.LearnerDaoImpl;
 import com.dto.CourseDto;
 import com.dto.CourseInstructorStatDto;
+import com.exception.InvalidInputException;
 
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -14,6 +16,10 @@ public class LearnerController {
     LearnerDao learnerDao = new LearnerDaoImpl();
 
     public void process() {
+        process(null);
+    }
+
+    public void process(String username) {
         while(true){
             IO.println("--------------Learner Dashboard-----------");
             IO.println("1 to see all enrolled courses"); // do this
@@ -27,7 +33,7 @@ public class LearnerController {
 
             switch(input){
                 case 1->{}
-                case 2->{}
+                case 2-> enrollInCourse(username);
 
                 case 3->{
                     Map<String, List<CourseDto>> map = learnerDao.viewCoursesByInstructorV1();
@@ -45,7 +51,41 @@ public class LearnerController {
                 default->{IO.println("Invalid input");}
             }
         }
+    }
 
+    private void enrollInCourse(String username) {
+        try {
+            List<CourseDto> courses = learnerDao.getAvailableCourses();
+            if (courses.isEmpty()) {
+                IO.println("No courses available for enrollment.");
+                return;
+            }
+            IO.println("-----------Available Courses-----------");
+            courses.forEach(System.out::println);
 
+            int learnerId = (username != null && !username.isBlank())
+                    ? learnerDao.getLearnerIdByUsername(username)
+                    : promptInt("Enter Learner ID:");
+
+            int courseId = promptInt("Enter Course ID to enroll:");
+            IO.println("Enter amount paid:");
+            double amountPaid = sc.nextDouble();
+            sc.nextLine(); // consume trailing newline
+            IO.println("Enter coupon code (leave blank if none):");
+            String coupon = sc.nextLine();
+
+            learnerDao.enrollInCourse(learnerId, courseId, amountPaid, coupon);
+            IO.println("Enrolled in course successfully!");
+        } catch (InvalidInputException e) {
+            IO.println("Enrollment failed: " + e.getMessage());
+        } catch (InputMismatchException e) {
+            sc.nextLine(); // clear invalid token
+            IO.println("Invalid input. Please enter numeric values for ID and amount.");
+        }
+    }
+
+    private int promptInt(String prompt) {
+        IO.println(prompt);
+        return sc.nextInt();
     }
 }

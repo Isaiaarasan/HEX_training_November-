@@ -36,7 +36,7 @@ public class AuthController {
             IO.println("Welcome " + username);
             switch(role){
                 case Role.LEARNER -> {
-                    learnerController.process();
+                    learnerController.process(username);
                 }
                 case Role.INSTRUCTOR -> {}
                 case Role.ADMIN -> {
