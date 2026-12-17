@@ -28,6 +28,7 @@ public class AdminController {
         IO.println("4 to view instructor info");// -- u guys do it
         IO.println("5 to view course info for specific department"); // done
         IO.println("6 to view course info with sorting options");
+        IO.println("7 to assign instructor to course");
         IO.println("0 to Exit");
         IO.println("---------------------------");
     }
@@ -86,5 +87,37 @@ public class AdminController {
 
     public List<InstructorDto> getInstructorInfo() {
         return adminDao.getInstructorInfo();
+    }
+
+    public void assignInstructorToCourse() {
+        List<CourseDto> courses = adminDao.getCourseInfo();
+        if (courses.isEmpty()) {
+            IO.println("No courses available.");
+            return;
+        }
+        IO.println("----------COURSES----------");
+        courses.forEach(System.out::println);
+
+        List<InstructorDto> instructors = adminDao.getInstructorInfo();
+        if (instructors.isEmpty()) {
+            IO.println("No instructors available.");
+            return;
+        }
+        IO.println("--------INSTRUCTORS--------");
+        instructors.forEach(System.out::println);
+
+        try {
+            IO.println("Enter course ID:");
+            int courseId = Integer.parseInt(sc.nextLine().trim());
+            IO.println("Enter instructor ID:");
+            int instructorId = Integer.parseInt(sc.nextLine().trim());
+
+            adminDao.assignInstructorToCourse(courseId, instructorId);
+            IO.println("Instructor assigned to course successfully!");
+        } catch (NumberFormatException e) {
+            IO.println("Invalid ID. Please enter a numeric value.");
+        } catch (InvalidInputException e) {
+            IO.println("Assignment failed: " + e.getMessage());
+        }
     }
 }

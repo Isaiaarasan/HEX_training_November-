@@ -76,6 +76,9 @@ public class AuthController {
                                 List<CourseDto> list = adminController.getCourseInfoWithSorting();
                                 list.forEach(System.out::println);
                             }
+                            case 7 -> {
+                                adminController.assignInstructorToCourse();
+                            }
                             default -> {
                                 IO.println("invalid input, try again");
                             }

@@ -3,6 +3,7 @@ package com.dao.admin;
 import com.dao.AdminDao;
 import com.dao.impl.AdminDaoImpl;
 import com.dto.CourseDto;
+import com.exception.InvalidInputException;
 import com.repository.AdminRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -38,5 +39,28 @@ public class AdminDaoWithMockingTest {
         Assertions.assertEquals( 3 , adminDao.getCourseInfo().size());
 
         verify(adminRepository, times(1)).getCourseInfo();
+    }
+
+    @Test
+    public void assignInstructorToCourse_validIds() {
+        adminDao.assignInstructorToCourse(1, 2);
+
+        verify(adminRepository, times(1)).assignInstructorToCourse(1, 2);
+    }
+
+    @Test
+    public void assignInstructorToCourse_invalidCourseId_throwsException() {
+        Assertions.assertThrows(InvalidInputException.class,
+                () -> adminDao.assignInstructorToCourse(0, 2));
+
+        verify(adminRepository, never()).assignInstructorToCourse(anyInt(), anyInt());
+    }
+
+    @Test
+    public void assignInstructorToCourse_invalidInstructorId_throwsException() {
+        Assertions.assertThrows(InvalidInputException.class,
+                () -> adminDao.assignInstructorToCourse(1, -1));
+
+        verify(adminRepository, never()).assignInstructorToCourse(anyInt(), anyInt());
     }
 }

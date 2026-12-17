@@ -19,4 +19,6 @@ public interface AdminDao {
     List<InstructorDto> getInstructorInfo();
 
     void instructorSignUp(Instructor instructor);
+
+    void assignInstructorToCourse(int courseId, int instructorId);
 }

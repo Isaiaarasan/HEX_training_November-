@@ -127,4 +127,15 @@ public class AdminDaoImpl implements AdminDao {
         }
         adminRepository.instructorSignUp(instructor);
     }
+
+    @Override
+    public void assignInstructorToCourse(int courseId, int instructorId) {
+        if (courseId <= 0) {
+            throw new InvalidInputException("Course ID must be positive");
+        }
+        if (instructorId <= 0) {
+            throw new InvalidInputException("Instructor ID must be positive");
+        }
+        adminRepository.assignInstructorToCourse(courseId, instructorId);
+    }
 }

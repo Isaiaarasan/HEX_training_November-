@@ -206,4 +206,42 @@ public class AdminRepository {
             }
         }
     }
+
+    /**
+     * Assigns an existing instructor to an existing course.
+     */
+    public void assignInstructorToCourse(int courseId, int instructorId) {
+        Connection con = DBConnection.dbConnect();
+        if (con == null) {
+            throw new InvalidInputException("Unable to connect to database");
+        }
+        try (con) {
+            if (!recordExists(con, "SELECT 1 FROM course WHERE id = ?", courseId)) {
+                throw new InvalidInputException("Course not found with ID: " + courseId);
+            }
+            if (!recordExists(con, "SELECT 1 FROM instructor WHERE id = ?", instructorId)) {
+                throw new InvalidInputException("Instructor not found with ID: " + instructorId);
+            }
+            String sql = "UPDATE course SET instructor_id = ? WHERE id = ?";
+            try (PreparedStatement pstmt = con.prepareStatement(sql)) {
+                pstmt.setInt(1, instructorId);
+                pstmt.setInt(2, courseId);
+                int updated = pstmt.executeUpdate();
+                if (updated == 0) {
+                    throw new InvalidInputException("Failed to assign instructor to course");
+                }
+            }
+        } catch (SQLException e) {
+            throw new InvalidInputException("Problem assigning instructor to course: " + e.getMessage());
+        }
+    }
+
+    private boolean recordExists(Connection con, String sql, int id) throws SQLException {
+        try (PreparedStatement pstmt = con.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            try (ResultSet rst = pstmt.executeQuery()) {
+                return rst.next();
+            }
+        }
+    }
 }
