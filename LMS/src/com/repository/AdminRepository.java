@@ -127,8 +127,8 @@ public class AdminRepository {
                 LEFT JOIN address a ON i.address_id = a.id
                 """;
         try (Connection con = DBConnection.dbConnect();
-             PreparedStatement stmt = con.prepareStatement(sql);
-             ResultSet rst = stmt.executeQuery()) {
+                PreparedStatement stmt = con.prepareStatement(sql);
+                ResultSet rst = stmt.executeQuery()) {
             while (rst.next()) {
                 InstructorDto dto = new InstructorDto(
                         rst.getInt("id"),
@@ -137,8 +137,7 @@ public class AdminRepository {
                         rst.getString("username"),
                         rst.getString("email"),
                         rst.getString("contact"),
-                        rst.getString("city")
-                );
+                        rst.getString("city"));
                 list.add(dto);
             }
         } catch (SQLException e) {

@@ -16,8 +16,8 @@ public class AuthDaoImpl implements AuthDao {
 
     @Override
     public Role login(String username, String password) throws InvalidCredentialsException {
-            Role role = authRepository.login(username, password);
-            return role;
+        Role role = authRepository.login(username, password);
+        return role;
     }
 
     @Override

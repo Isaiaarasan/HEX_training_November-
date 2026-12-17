@@ -16,5 +16,6 @@ public interface LearnerDao {
     int getLearnerIdByUsername(String username);
 
     void enrollInCourse(int learnerId, int courseId, double amountPaid, String coupon);
+
     List<CourseDto> getEnrolledCourses(int learnerId);
 }

@@ -32,9 +32,9 @@ public class LearnerController {
             if (input == 0)
                 break;
 
-            switch(input){
-                case 1-> viewEnrolledCourses(username);
-                case 2-> enrollInCourse(username);
+            switch (input) {
+                case 1 -> viewEnrolledCourses(username);
+                case 2 -> enrollInCourse(username);
 
                 case 3 -> {
                     Map<String, List<CourseDto>> map = learnerDao.viewCoursesByInstructorV1();

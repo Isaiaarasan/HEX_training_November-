@@ -64,9 +64,9 @@ public class AuthController {
                                 List<LearnerDto> list = adminController.getLearnerInfo();
                                 list.forEach(System.out::println);
                             }
-                            case 4->{
+                            case 4 -> {
                                 List<InstructorDto> list = adminController.getInstructorInfo();
-                                list.forEach(System.out :: println);
+                                list.forEach(System.out::println);
                             }
                             case 5 -> {
                                 List<CourseDto> list = adminController.getCourseInfoByDepartment();
