@@ -3,10 +3,11 @@ package com.controller;
 import com.dao.AuthDao;
 import com.dao.impl.AuthDaoImpl;
 import com.dto.CourseDto;
+import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
- import com.model.Contact;
+import com.model.Contact;
 import com.model.Learner;
 import com.model.User;
 
@@ -19,7 +20,8 @@ public class AuthController {
     AdminController adminController = new AdminController();
     LearnerController learnerController = new LearnerController();
     InstructorController instructorController = new InstructorController();
-    public void displayMenu(){
+
+    public void displayMenu() {
         IO.println("----------LOGIN------------");
         IO.println("1 to Login");
         IO.println("2 to SignUp");
@@ -27,15 +29,15 @@ public class AuthController {
         IO.println("---------------------------");
     }
 
-    public void login(){
+    public void login() {
         IO.println("Username:");
         String username = sc.next();
         IO.println("Password:");
         String password = sc.next();
-        try{
-            Role role = authDao.login(username,password);
+        try {
+            Role role = authDao.login(username, password);
             IO.println("Welcome " + username);
-            switch(role){
+            switch (role) {
                 case Role.LEARNER -> {
                     learnerController.process(username);
                 }
@@ -43,35 +45,36 @@ public class AuthController {
                     instructorController.process(username);
                 }
                 case Role.ADMIN -> {
-                    while(true){
+                    while (true) {
                         adminController.displayMenu();
                         int input = sc.nextInt();
-                        if(input == 0)
+                        if (input == 0)
                             break;
-                        switch(input){
-                            case 1 ->{
-                                 // instructor signup
+                        switch (input) {
+                            case 1 -> {
+                                // instructor signup
                                 adminController.instructorSignUp();
                                 break;
                             }
-                            case 2 ->{
-                                List<CourseDto> list =  adminController.getCoursesInfo();
-                                list.forEach(System.out :: println);
+                            case 2 -> {
+                                List<CourseDto> list = adminController.getCoursesInfo();
+                                list.forEach(System.out::println);
                             }
-                            case 3->{
-                                List<LearnerDto> list =  adminController.getLearnerInfo();
-                                list.forEach(System.out :: println);
+                            case 3 -> {
+                                List<LearnerDto> list = adminController.getLearnerInfo();
+                                list.forEach(System.out::println);
                             }
                             case 4->{
-                                 // do something
+                                List<InstructorDto> list = adminController.getInstructorInfo();
+                                list.forEach(System.out :: println);
                             }
-                            case 5->{
+                            case 5 -> {
                                 List<CourseDto> list = adminController.getCourseInfoByDepartment();
-                                list.forEach(System.out :: println);
+                                list.forEach(System.out::println);
                             }
-                            case 6->{
+                            case 6 -> {
                                 List<CourseDto> list = adminController.getCourseInfoWithSorting();
-                                list.forEach(System.out :: println);
+                                list.forEach(System.out::println);
                             }
                             default -> {
                                 IO.println("invalid input, try again");
@@ -81,12 +84,12 @@ public class AuthController {
                 }
             }
 
-        }
-        catch(InvalidCredentialsException e) {
+        } catch (InvalidCredentialsException e) {
             IO.println(e.getMessage());
         }
     }
-    public void signUp(){
+
+    public void signUp() {
         IO.println("Enter name: ");
         String name = sc.nextLine();
         IO.println("Enter username: ");

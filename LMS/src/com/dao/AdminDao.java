@@ -1,7 +1,9 @@
 package com.dao;
 
 import com.dto.CourseDto;
+import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.model.Instructor;
 
 import java.util.List;
 
@@ -13,4 +15,8 @@ public interface AdminDao {
     List<CourseDto> getCourseInfoByDepartment();
 
     List<CourseDto> getCourseInfoWithSorting();
+
+    List<InstructorDto> getInstructorInfo();
+
+    void instructorSignUp(Instructor instructor);
 }

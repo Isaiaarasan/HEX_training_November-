@@ -2,7 +2,12 @@ package com.repository;
 
 import com.dto.CourseDto;
 import com.dto.CourseInstructorStatDto;
+import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.exception.InvalidInputException;
+import com.model.Contact;
+import com.model.Instructor;
+import com.model.User;
 import com.utility.DBConnection;
 
 import java.sql.Connection;
@@ -16,7 +21,7 @@ public class AdminRepository {
 
     public List<CourseDto> getCourseInfo() {
         List<CourseDto> list = new ArrayList<>();
-        try(Connection con = DBConnection.dbConnect()){
+        try (Connection con = DBConnection.dbConnect()) {
             String sql = """
                     select c.id as course_id,
                     c.name as course_name,
@@ -30,18 +35,16 @@ public class AdminRepository {
 
             PreparedStatement stmt = con.prepareStatement(sql);
             ResultSet rst = stmt.executeQuery();
-            while(rst.next()){
+            while (rst.next()) {
                 CourseDto dto = new CourseDto(
                         rst.getInt("course_id"),
-                    rst.getString("course_name"),
-                    rst.getDouble("fee"),
-                    rst.getString("instructor_name"),
-                    rst.getString("department_name")
-                );
+                        rst.getString("course_name"),
+                        rst.getDouble("fee"),
+                        rst.getString("instructor_name"),
+                        rst.getString("department_name"));
                 list.add(dto);
             }
-        }
-        catch(SQLException e){
+        } catch (SQLException e) {
             System.out.println("Operation denied");
             // e.printStackTrace();
         }
@@ -51,8 +54,8 @@ public class AdminRepository {
     public List<LearnerDto> getLearnerInfo() {
         List<LearnerDto> list = new ArrayList<>();
 
-        try(Connection con = DBConnection.dbConnect()){
-            String sql= """
+        try (Connection con = DBConnection.dbConnect()) {
+            String sql = """
                     select l.id as id,
                     l.name as name,
                     u.username as username,
@@ -64,19 +67,17 @@ public class AdminRepository {
                     LEFT JOIN address a ON l.address_id = a.id;
                     """;
             PreparedStatement stmt = con.prepareCall(sql);
-            ResultSet rst =  stmt.executeQuery();
-            while(rst.next()){
+            ResultSet rst = stmt.executeQuery();
+            while (rst.next()) {
                 LearnerDto dto = new LearnerDto(
                         rst.getInt("id"),
                         rst.getString("name"),
                         rst.getString("username"),
                         rst.getString("email"),
-                        rst.getString("city")
-                        );
+                        rst.getString("city"));
                 list.add(dto);
             }
-        }
-        catch(SQLException e){
+        } catch (SQLException e) {
             System.out.println("Operation denied");
             e.printStackTrace();
 
@@ -84,10 +85,10 @@ public class AdminRepository {
         return list;
     }
 
-    public List<CourseInstructorStatDto> getCourseInstructorStat()  {
+    public List<CourseInstructorStatDto> getCourseInstructorStat() {
         List<CourseInstructorStatDto> list = new ArrayList<>();
 
-        try(Connection con = DBConnection.dbConnect()) {
+        try (Connection con = DBConnection.dbConnect()) {
             String sql = """
                     select i.name, count(c.id) as num_of_courses
                     from course c
@@ -95,20 +96,115 @@ public class AdminRepository {
                     group by i.name
                     """;
             PreparedStatement stmt = con.prepareStatement(sql);
-            ResultSet rst =  stmt.executeQuery();
-            while(rst.next()){
+            ResultSet rst = stmt.executeQuery();
+            while (rst.next()) {
                 CourseInstructorStatDto dto = new CourseInstructorStatDto(
                         rst.getString("name"),
-                        rst.getInt("num_of_courses")
-                );
+                        rst.getInt("num_of_courses"));
                 list.add(dto);
             }
 
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
             System.out.println(e.getMessage());
         }
         return list;
+    }
+
+    public List<InstructorDto> getInstructorInfo() {
+        List<InstructorDto> list = new ArrayList<>();
+        String sql = """
+                SELECT i.id AS id,
+                       i.name AS name,
+                       i.salary AS salary,
+                       u.username AS username,
+                       c.main_email AS email,
+                       c.primary_contact AS contact,
+                       COALESCE(a.city, 'Not Provided') AS city
+                FROM instructor i
+                LEFT JOIN user u ON i.user_id = u.id
+                LEFT JOIN contact c ON i.contact_id = c.id
+                LEFT JOIN address a ON i.address_id = a.id
+                """;
+        try (Connection con = DBConnection.dbConnect();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                InstructorDto dto = new InstructorDto(
+                        rst.getInt("id"),
+                        rst.getString("name"),
+                        rst.getDouble("salary"),
+                        rst.getString("username"),
+                        rst.getString("email"),
+                        rst.getString("contact"),
+                        rst.getString("city")
+                );
+                list.add(dto);
+            }
+        } catch (SQLException e) {
+            System.out.println("Operation denied");
+        }
+        return list;
+    }
+
+    public void instructorSignUp(Instructor instructor) {
+        Connection con = DBConnection.dbConnect();
+        if (con == null) {
+            throw new InvalidInputException("Unable to connect to database");
+        }
+        try {
+            con.setAutoCommit(false);
+
+            String userSql = "INSERT INTO user(username, password, role, is_active) VALUES (?, ?, ?, ?)";
+            long userId;
+            try (PreparedStatement pstmt = con.prepareStatement(userSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+                User user = instructor.getUser();
+                pstmt.setString(1, user.getUsername());
+                pstmt.setString(2, user.getPassword());
+                pstmt.setString(3, user.getRole().toString());
+                pstmt.setBoolean(4, user.isActive());
+                pstmt.executeUpdate();
+                try (ResultSet rst = pstmt.getGeneratedKeys()) {
+                    rst.next();
+                    userId = rst.getLong(1);
+                }
+            }
+
+            String contactSql = "INSERT INTO contact(primary_contact, main_email) VALUES (?, ?)";
+            long contactId;
+            try (PreparedStatement pstmt = con.prepareStatement(contactSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+                Contact contact = instructor.getContact();
+                pstmt.setString(1, contact.getPrimaryContact());
+                pstmt.setString(2, contact.getPrimaryEmail());
+                pstmt.executeUpdate();
+                try (ResultSet rst = pstmt.getGeneratedKeys()) {
+                    rst.next();
+                    contactId = rst.getLong(1);
+                }
+            }
+
+            String instructorSql = "INSERT INTO instructor(name, salary, contact_id, user_id) VALUES (?, ?, ?, ?)";
+            try (PreparedStatement pstmt = con.prepareStatement(instructorSql)) {
+                pstmt.setString(1, instructor.getName());
+                pstmt.setDouble(2, instructor.getSalary());
+                pstmt.setLong(3, contactId);
+                pstmt.setLong(4, userId);
+                pstmt.executeUpdate();
+            }
+
+            con.commit();
+        } catch (SQLException e) {
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
+            throw new InvalidInputException("Problem in onboarding instructor: " + e.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+                con.close();
+            } catch (SQLException ignored) {
+            }
+        }
     }
 }

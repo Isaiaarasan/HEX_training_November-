@@ -20,36 +20,60 @@ public class LearnerController {
     }
 
     public void process(String username) {
-        while(true){
+        while (true) {
             IO.println("--------------Learner Dashboard-----------");
             IO.println("1 to see all enrolled courses"); // do this
             IO.println("2 to enroll in a course");
             IO.println("3. View Courses by Instructor"); // done
-            IO.println("4. View Courses & Instructor Stat"); //done
+            IO.println("4. View Courses & Instructor Stat"); // done
             IO.println("0. Exit");
             IO.println("------------------------------------------");
             int input = sc.nextInt();
-            if(input == 0) break;
+            if (input == 0)
+                break;
 
             switch(input){
-                case 1->{}
+                case 1-> viewEnrolledCourses(username);
                 case 2-> enrollInCourse(username);
 
-                case 3->{
+                case 3 -> {
                     Map<String, List<CourseDto>> map = learnerDao.viewCoursesByInstructorV1();
-                    for(String key :map.keySet()){ // key is instructor_name
+                    for (String key : map.keySet()) { // key is instructor_name
                         IO.println("Instructor: " + key.toUpperCase());
                         List<CourseDto> list = map.get(key);
                         IO.println("--courses taught by instructor " + key);
-                        list.forEach(System.out :: println);
+                        list.forEach(System.out::println);
                     }
                 }
-                case 4->{
+                case 4 -> {
                     List<CourseInstructorStatDto> listDto = learnerDao.viewCoursesByInstructorV2();
-                    listDto.forEach(System.out :: println);
+                    listDto.forEach(System.out::println);
                 }
-                default->{IO.println("Invalid input");}
+                default -> {
+                    IO.println("Invalid input");
+                }
             }
+        }
+    }
+
+    private void viewEnrolledCourses(String username) {
+        try {
+            int learnerId = (username != null && !username.isBlank())
+                    ? learnerDao.getLearnerIdByUsername(username)
+                    : promptInt("Enter Learner ID:");
+
+            List<CourseDto> courses = learnerDao.getEnrolledCourses(learnerId);
+            if (courses.isEmpty()) {
+                IO.println("No enrolled courses found.");
+                return;
+            }
+            IO.println("-----------My Enrolled Courses-----------");
+            courses.forEach(System.out::println);
+        } catch (InvalidInputException e) {
+            IO.println("Error: " + e.getMessage());
+        } catch (InputMismatchException e) {
+            sc.nextLine();
+            IO.println("Invalid input. Please enter a numeric Learner ID.");
         }
     }
 

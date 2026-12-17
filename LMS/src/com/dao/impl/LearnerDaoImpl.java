@@ -21,15 +21,14 @@ public class LearnerDaoImpl implements LearnerDao {
 
         return listCourses.stream()
                 .collect(Collectors.groupingBy(CourseDto::instructorName));
-   }
+    }
 
     @Override
     public List<CourseInstructorStatDto> viewCoursesByInstructorV2() { // group by using SQL
-        List<CourseInstructorStatDto> list =  adminRepository.getCourseInstructorStat();
+        List<CourseInstructorStatDto> list = adminRepository.getCourseInstructorStat();
         return list;
     }
     // do one group by using sql
-
 
     @Override
     public List<CourseDto> getAvailableCourses() {
@@ -57,5 +56,13 @@ public class LearnerDaoImpl implements LearnerDao {
         }
         String normalizedCoupon = (coupon == null || coupon.isBlank()) ? null : coupon.trim();
         learnerRepository.enroll(learnerId, courseId, amountPaid, normalizedCoupon);
+    }
+
+    @Override
+    public List<CourseDto> getEnrolledCourses(int learnerId) {
+        if (learnerId <= 0) {
+            throw new InvalidInputException("Learner id must be positive");
+        }
+        return learnerRepository.getEnrolledCourses(learnerId);
     }
 }
