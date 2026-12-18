@@ -1,4 +1,8 @@
 package com.dto;
 
-public class ProductInfoDto {
+public record ProductInfoDto(
+        int productId,
+        String name,
+        double price,
+        String categoryName) {
 }

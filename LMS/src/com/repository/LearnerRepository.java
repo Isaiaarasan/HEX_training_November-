@@ -1,6 +1,7 @@
 package com.repository;
 
 import com.dto.CourseDto;
+import com.dto.ProductInfoDto;
 import com.exception.InvalidInputException;
 import com.utility.DBConnection;
 
@@ -23,7 +24,7 @@ public class LearnerRepository {
                 WHERE u.username = ?
                 """;
         try (Connection con = DBConnection.dbConnect();
-             PreparedStatement stmt = con.prepareStatement(sql)) {
+                PreparedStatement stmt = con.prepareStatement(sql)) {
             stmt.setString(1, username);
             try (ResultSet rst = stmt.executeQuery()) {
                 if (rst.next()) {
@@ -39,7 +40,7 @@ public class LearnerRepository {
     public void enroll(int learnerId, int courseId, double amountPaid, String coupon) {
         String sql = "{CALL enroll(?, ?, ?, ?)}";
         try (Connection con = DBConnection.dbConnect();
-             CallableStatement callableStatement = con.prepareCall(sql)) {
+                CallableStatement callableStatement = con.prepareCall(sql)) {
             callableStatement.setInt(1, learnerId);
             callableStatement.setInt(2, courseId);
             callableStatement.setDouble(3, amountPaid);
@@ -69,7 +70,7 @@ public class LearnerRepository {
                 WHERE lc.learner_id = ?
                 """;
         try (Connection con = DBConnection.dbConnect();
-             PreparedStatement stmt = con.prepareStatement(sql)) {
+                PreparedStatement stmt = con.prepareStatement(sql)) {
             stmt.setInt(1, learnerId);
             try (ResultSet rst = stmt.executeQuery()) {
                 while (rst.next()) {
@@ -78,8 +79,7 @@ public class LearnerRepository {
                             rst.getString("course_name"),
                             rst.getDouble("fee"),
                             rst.getString("instructor_name"),
-                            rst.getString("department_name")
-                    );
+                            rst.getString("department_name"));
                     list.add(dto);
                 }
             }
@@ -88,4 +88,5 @@ public class LearnerRepository {
         }
         return list;
     }
+
 }

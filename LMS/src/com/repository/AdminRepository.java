@@ -1,9 +1,6 @@
 package com.repository;
 
-import com.dto.CourseDto;
-import com.dto.CourseInstructorStatDto;
-import com.dto.InstructorDto;
-import com.dto.LearnerDto;
+import com.dto.*;
 import com.exception.InvalidInputException;
 import com.model.Contact;
 import com.model.Instructor;
@@ -205,6 +202,33 @@ public class AdminRepository {
             } catch (SQLException ignored) {
             }
         }
+    }
+
+    public List<ProductInfoDto> getProductInfo() {
+        List<ProductInfoDto> list = new ArrayList<>();
+        String sql = """
+                SELECT p.id AS product_id;
+                p.name,
+                p.price,
+                c.name AS category_id =c.id
+                """;
+        try (Connection con = DBConnection.dbConnect();
+                PreparedStatement stmt = con.prepareStatement(sql)) {
+            try (ResultSet rst = stmt.executeQuery()) {
+                while (rst.next()) {
+                    ProductInfoDto dto = new ProductInfoDto(
+                            rst.getInt("product_id"),
+                            rst.getString("name"),
+                            rst.getDouble("price"),
+                            rst.getString("category_name"));
+                    list.add(dto);
+                }
+            }
+        } catch (SQLException e) {
+            throw new InvalidInputException("Unable to fetch enrolled courses: " + e.getMessage());
+        }
+        return list;
+
     }
 
     /**

@@ -4,6 +4,7 @@ import com.dao.AdminDao;
 import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.dto.ProductInfoDto;
 import com.exception.InvalidInputException;
 import com.model.Instructor;
 import com.repository.AdminRepository;
@@ -92,6 +93,11 @@ public class AdminDaoImpl implements AdminDao {
                         .sorted((CourseDto c1, CourseDto c2) -> c1.courseName().compareToIgnoreCase(c2.courseName()))
                         .toList();
             }
+            case 5 -> {
+                List<ProductInfoDto> products = adminRepository.getProductInfo();
+                products.forEach(p -> IO.println(p));
+                return List.of();
+            }
             default -> {
                 IO.println("invalid input..");
                 return List.of();
@@ -103,6 +109,11 @@ public class AdminDaoImpl implements AdminDao {
     @Override
     public List<InstructorDto> getInstructorInfo() {
         return adminRepository.getInstructorInfo();
+    }
+
+    @Override
+    public List<ProductInfoDto> getProductInfo() {
+        return List.of();
     }
 
     @Override

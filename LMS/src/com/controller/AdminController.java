@@ -5,11 +5,13 @@ import com.dao.impl.AdminDaoImpl;
 import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.dto.ProductInfoDto;
 import com.enums.Role;
 import com.exception.InvalidInputException;
 import com.model.Contact;
 import com.model.Instructor;
 import com.model.User;
+import com.model.Product;
 
 import java.util.List;
 import java.util.Scanner;
@@ -29,6 +31,7 @@ public class AdminController {
         IO.println("5 to view course info for specific department"); // done
         IO.println("6 to view course info with sorting options");
         IO.println("7 to assign instructor to course");
+        IO.println("8 to view Product Info");
         IO.println("0 to Exit");
         IO.println("---------------------------");
     }
@@ -74,6 +77,10 @@ public class AdminController {
 
     public List<LearnerDto> getLearnerInfo() {
         return adminDao.getLearnerInfo();
+    }
+
+    public List<ProductInfoDto> getProductInfo() {
+        return adminDao.getProductInfo();
     }
 
     public List<CourseDto> getCourseInfoByDepartment() {
