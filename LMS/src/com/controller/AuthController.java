@@ -5,6 +5,7 @@ import com.dao.impl.AuthDaoImpl;
 import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.dto.ProductInfoDto;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 import com.model.Contact;
@@ -78,6 +79,10 @@ public class AuthController {
                             }
                             case 7 -> {
                                 adminController.assignInstructorToCourse();
+                            }
+                            case 8 -> {
+                                List<ProductInfoDto> list = adminController.getProductInfo();
+                                list.forEach(System.out::println);
                             }
                             default -> {
                                 IO.println("invalid input, try again");

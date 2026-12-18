@@ -113,7 +113,7 @@ public class AdminDaoImpl implements AdminDao {
 
     @Override
     public List<ProductInfoDto> getProductInfo() {
-        return List.of();
+        return adminRepository.getProductInfo();
     }
 
     @Override

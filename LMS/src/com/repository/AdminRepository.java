@@ -207,10 +207,12 @@ public class AdminRepository {
     public List<ProductInfoDto> getProductInfo() {
         List<ProductInfoDto> list = new ArrayList<>();
         String sql = """
-                SELECT p.id AS product_id;
-                p.name,
-                p.price,
-                c.name AS category_id =c.id
+                SELECT p.id AS product_id,
+                       p.name,
+                       p.price,
+                       c.name AS category_name
+                FROM product p
+                JOIN category c ON p.category_id = c.id
                 """;
         try (Connection con = DBConnection.dbConnect();
                 PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -225,7 +227,7 @@ public class AdminRepository {
                 }
             }
         } catch (SQLException e) {
-            throw new InvalidInputException("Unable to fetch enrolled courses: " + e.getMessage());
+            throw new InvalidInputException("Unable to fetch product info: " + e.getMessage());
         }
         return list;
 
