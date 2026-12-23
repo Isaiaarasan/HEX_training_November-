@@ -1,6 +1,7 @@
 package com.main;
 
 import com.controller.AuthController;
+import com.utility.InputUtil;
 
 import java.util.Scanner;
 
@@ -10,13 +11,7 @@ public class GigWorkflowApp {
         AuthController authController = new AuthController();
         while (true) {
             authController.displayMenu();
-            int input;
-            try {
-                input = Integer.parseInt(sc.nextLine().trim());
-            } catch (NumberFormatException e) {
-                IO.println("Invalid input. Please enter a number.");
-                continue;
-            }
+            int input = InputUtil.readInt(sc, "Choose option:");
             if (input == 0) {
                 break;
             }

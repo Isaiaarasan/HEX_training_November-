@@ -2,10 +2,8 @@ package com.controller;
 
 import com.dao.FreelancerDao;
 import com.dao.impl.FreelancerDaoImpl;
-import com.dto.ContractDto;
-import com.dto.JobDto;
-import com.dto.ReviewDto;
 import com.exception.InvalidInputException;
+import com.utility.InputUtil;
 
 import java.util.List;
 import java.util.Scanner;
@@ -26,23 +24,17 @@ public class FreelancerController {
             IO.println("0. Exit");
             IO.println("---------------------------------------------");
 
-            int input;
-            try {
-                input = Integer.parseInt(sc.nextLine().trim());
-            } catch (NumberFormatException e) {
-                IO.println("Invalid input. Please enter a number.");
-                continue;
-            }
+            int input = InputUtil.readInt(sc, "Choose option:");
             if (input == 0) {
                 break;
             }
             switch (input) {
                 case 1 -> addSkill(username);
-                case 2 -> viewOpenJobs();
+                case 2 -> printList(freelancerDao.getOpenJobs(), "No open jobs available.");
                 case 3 -> submitProposal(username);
-                case 4 -> viewMyContracts(username);
+                case 4 -> printList(freelancerDao.getMyContracts(username), "No contracts found.");
                 case 5 -> recordReview(username);
-                case 6 -> viewMyReviews(username);
+                case 6 -> printList(freelancerDao.getMyReviews(username), "No reviews found.");
                 default -> IO.println("Invalid input, try again.");
             }
         }
@@ -50,8 +42,7 @@ public class FreelancerController {
 
     private void addSkill(String username) {
         try {
-            IO.println("Enter skill name:");
-            String skillName = sc.nextLine();
+            String skillName = InputUtil.readLine(sc, "Enter skill name:");
             freelancerDao.addSkill(username, skillName);
             IO.println("Skill added successfully!");
         } catch (InvalidInputException e) {
@@ -59,77 +50,35 @@ public class FreelancerController {
         }
     }
 
-    private void viewOpenJobs() {
-        try {
-            List<JobDto> jobs = freelancerDao.getOpenJobs();
-            if (jobs.isEmpty()) {
-                IO.println("No open jobs available.");
-                return;
-            }
-            jobs.forEach(System.out::println);
-        } catch (InvalidInputException e) {
-            IO.println("Error: " + e.getMessage());
-        }
-    }
-
     private void submitProposal(String username) {
         try {
-            IO.println("Enter Job ID:");
-            int jobId = Integer.parseInt(sc.nextLine().trim());
-            IO.println("Enter proposed amount:");
-            double amount = Double.parseDouble(sc.nextLine().trim());
-            IO.println("Enter cover letter:");
-            String coverLetter = sc.nextLine();
-
+            int jobId = InputUtil.readInt(sc, "Enter Job ID:");
+            double amount = InputUtil.readDouble(sc, "Enter proposed amount:");
+            String coverLetter = InputUtil.readLine(sc, "Enter cover letter:");
             freelancerDao.submitProposal(username, jobId, amount, coverLetter);
             IO.println("Proposal submitted successfully!");
-        } catch (NumberFormatException e) {
-            IO.println("Invalid numeric input for Job ID or amount.");
         } catch (InvalidInputException e) {
             IO.println("Failed to submit proposal: " + e.getMessage());
         }
     }
 
-    private void viewMyContracts(String username) {
-        try {
-            List<ContractDto> contracts = freelancerDao.getMyContracts(username);
-            if (contracts.isEmpty()) {
-                IO.println("No contracts found.");
-                return;
-            }
-            contracts.forEach(System.out::println);
-        } catch (InvalidInputException e) {
-            IO.println("Error: " + e.getMessage());
-        }
-    }
-
     private void recordReview(String username) {
         try {
-            IO.println("Enter Completed Contract ID:");
-            int contractId = Integer.parseInt(sc.nextLine().trim());
-            IO.println("Enter rating (1 to 5):");
-            int rating = Integer.parseInt(sc.nextLine().trim());
-            IO.println("Enter review comment:");
-            String comment = sc.nextLine();
+            int contractId = InputUtil.readInt(sc, "Enter Completed Contract ID:");
+            int rating = InputUtil.readInt(sc, "Enter rating (1 to 5):");
+            String comment = InputUtil.readLine(sc, "Enter review comment:");
             freelancerDao.recordReview(username, contractId, rating, comment);
             IO.println("Review recorded successfully!");
-        } catch (NumberFormatException e) {
-            IO.println("Invalid numeric input.");
         } catch (InvalidInputException e) {
             IO.println("Failed to record review: " + e.getMessage());
         }
     }
 
-    private void viewMyReviews(String username) {
-        try {
-            List<ReviewDto> reviews = freelancerDao.getMyReviews(username);
-            if (reviews.isEmpty()) {
-                IO.println("No reviews found.");
-                return;
-            }
-            reviews.forEach(System.out::println);
-        } catch (InvalidInputException e) {
-            IO.println("Error: " + e.getMessage());
+    private void printList(List<?> items, String emptyMessage) {
+        if (items.isEmpty()) {
+            IO.println(emptyMessage);
+            return;
         }
+        items.forEach(System.out::println);
     }
 }

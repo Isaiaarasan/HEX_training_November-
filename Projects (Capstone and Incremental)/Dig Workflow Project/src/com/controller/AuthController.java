@@ -8,8 +8,8 @@ import com.exception.InvalidInputException;
 import com.model.Client;
 import com.model.Freelancer;
 import com.model.User;
+import com.utility.InputUtil;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -30,10 +30,8 @@ public class AuthController {
     }
 
     public void login() {
-        IO.println("Username:");
-        String username = sc.nextLine().trim();
-        IO.println("Password:");
-        String password = sc.nextLine();
+        String username = InputUtil.readLine(sc, "Username:");
+        String password = InputUtil.readLine(sc, "Password:");
         try {
             Role role = authDao.login(username, password);
             IO.println("Welcome " + username);
@@ -49,26 +47,14 @@ public class AuthController {
 
     public void registerClient() {
         try {
-            IO.println("Enter full name:");
-            String fullName = sc.nextLine();
-            IO.println("Enter username:");
-            String username = sc.nextLine();
-            IO.println("Enter password:");
-            String password = sc.nextLine();
-            IO.println("Enter email:");
-            String email = sc.nextLine();
-            IO.println("Enter phone:");
-            String phone = sc.nextLine();
-            IO.println("Enter company name:");
-            String companyName = sc.nextLine();
-
-            User user = new User(username, password, Role.CLIENT, true);
             Client client = new Client();
-            client.setFullName(fullName);
-            client.setEmail(email);
-            client.setPhone(phone);
-            client.setCompanyName(companyName);
-            client.setUser(user);
+            client.setFullName(InputUtil.readLine(sc, "Enter full name:"));
+            String username = InputUtil.readLine(sc, "Enter username:");
+            String password = InputUtil.readLine(sc, "Enter password:");
+            client.setEmail(InputUtil.readLine(sc, "Enter email:"));
+            client.setPhone(InputUtil.readLine(sc, "Enter phone:"));
+            client.setCompanyName(InputUtil.readLine(sc, "Enter company name:"));
+            client.setUser(new User(username, password, Role.CLIENT, true));
 
             authDao.registerClient(client);
             IO.println("Client registration successful, please login.");
@@ -79,44 +65,20 @@ public class AuthController {
 
     public void registerFreelancer() {
         try {
-            IO.println("Enter full name:");
-            String fullName = sc.nextLine();
-            IO.println("Enter username:");
-            String username = sc.nextLine();
-            IO.println("Enter password:");
-            String password = sc.nextLine();
-            IO.println("Enter email:");
-            String email = sc.nextLine();
-            IO.println("Enter phone:");
-            String phone = sc.nextLine();
-            IO.println("Enter short bio:");
-            String bio = sc.nextLine();
-            IO.println("Enter hourly rate:");
-            double hourlyRate = Double.parseDouble(sc.nextLine().trim());
-            IO.println("Enter years of experience:");
-            int experienceYears = Integer.parseInt(sc.nextLine().trim());
-            IO.println("Enter skills (comma separated, e.g. Java, SQL, Spring):");
-            String skillsInput = sc.nextLine();
-
-            List<String> skills = Arrays.stream(skillsInput.split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isBlank())
-                    .toList();
-
-            User user = new User(username, password, Role.FREELANCER, true);
             Freelancer freelancer = new Freelancer();
-            freelancer.setFullName(fullName);
-            freelancer.setEmail(email);
-            freelancer.setPhone(phone);
-            freelancer.setBio(bio);
-            freelancer.setHourlyRate(hourlyRate);
-            freelancer.setExperienceYears(experienceYears);
-            freelancer.setUser(user);
+            freelancer.setFullName(InputUtil.readLine(sc, "Enter full name:"));
+            String username = InputUtil.readLine(sc, "Enter username:");
+            String password = InputUtil.readLine(sc, "Enter password:");
+            freelancer.setEmail(InputUtil.readLine(sc, "Enter email:"));
+            freelancer.setPhone(InputUtil.readLine(sc, "Enter phone:"));
+            freelancer.setBio(InputUtil.readLine(sc, "Enter short bio:"));
+            freelancer.setHourlyRate(InputUtil.readDouble(sc, "Enter hourly rate:"));
+            freelancer.setExperienceYears(InputUtil.readInt(sc, "Enter years of experience:"));
+            List<String> skills = InputUtil.readCommaList(sc, "Enter skills (comma separated, e.g. Java, SQL):");
+            freelancer.setUser(new User(username, password, Role.FREELANCER, true));
 
             authDao.registerFreelancer(freelancer, skills);
             IO.println("Freelancer registration successful, please login.");
-        } catch (NumberFormatException e) {
-            IO.println("Invalid numeric value for hourly rate or experience years.");
         } catch (InvalidInputException e) {
             IO.println("Registration failed: " + e.getMessage());
         }
