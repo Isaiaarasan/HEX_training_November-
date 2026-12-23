@@ -41,22 +41,18 @@ public class AuthRepository {
     }
 
     public void registerClient(Client client) {
-        Connection con = DBConnection.dbConnect();
-        if (con == null) {
-            throw new InvalidInputException("Unable to connect to database.");
-        }
-        try (con) {
+        try (Connection con = DBConnection.requireConnection()) {
             con.setAutoCommit(false);
             try {
                 int userId = insertUser(con, client.getUser());
-                String clientSql = "INSERT INTO client(user_id, full_name, email, phone, company_name) VALUES (?, ?, ?, ?, ?)";
-                try (PreparedStatement pstmt = con.prepareStatement(clientSql)) {
-                    pstmt.setInt(1, userId);
-                    pstmt.setString(2, client.getFullName());
-                    pstmt.setString(3, client.getEmail());
-                    pstmt.setString(4, client.getPhone());
-                    pstmt.setString(5, client.getCompanyName());
-                    pstmt.executeUpdate();
+                String sql = "INSERT INTO client(user_id, full_name, email, phone, company_name) VALUES (?, ?, ?, ?, ?)";
+                try (PreparedStatement stmt = con.prepareStatement(sql)) {
+                    stmt.setInt(1, userId);
+                    stmt.setString(2, client.getFullName());
+                    stmt.setString(3, client.getEmail());
+                    stmt.setString(4, client.getPhone());
+                    stmt.setString(5, client.getCompanyName());
+                    stmt.executeUpdate();
                 }
                 con.commit();
             } catch (SQLException e) {
@@ -69,49 +65,12 @@ public class AuthRepository {
     }
 
     public void registerFreelancer(Freelancer freelancer, List<String> skills) {
-        Connection con = DBConnection.dbConnect();
-        if (con == null) {
-            throw new InvalidInputException("Unable to connect to database.");
-        }
-        try (con) {
+        try (Connection con = DBConnection.requireConnection()) {
             con.setAutoCommit(false);
             try {
                 int userId = insertUser(con, freelancer.getUser());
-                String freelancerSql = """
-                        INSERT INTO freelancer(user_id, full_name, email, phone, bio, hourly_rate, experience_years)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                        """;
-                int freelancerId;
-                try (PreparedStatement pstmt = con.prepareStatement(freelancerSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
-                    pstmt.setInt(1, userId);
-                    pstmt.setString(2, freelancer.getFullName());
-                    pstmt.setString(3, freelancer.getEmail());
-                    pstmt.setString(4, freelancer.getPhone());
-                    pstmt.setString(5, freelancer.getBio());
-                    pstmt.setDouble(6, freelancer.getHourlyRate());
-                    pstmt.setInt(7, freelancer.getExperienceYears());
-                    pstmt.executeUpdate();
-                    try (ResultSet rst = pstmt.getGeneratedKeys()) {
-                        rst.next();
-                        freelancerId = rst.getInt(1);
-                    }
-                }
-
-                if (skills != null) {
-                    for (String skill : skills) {
-                        if (skill == null || skill.isBlank()) {
-                            continue;
-                        }
-                        int skillId = findOrCreateSkill(con, skill.trim());
-                        String linkSql = "INSERT IGNORE INTO freelancer_skills(freelancer_user_id, freelancer_id, skill_id) VALUES (?, ?, ?)";
-                        try (PreparedStatement pstmt = con.prepareStatement(linkSql)) {
-                            pstmt.setInt(1, userId);
-                            pstmt.setInt(2, freelancerId);
-                            pstmt.setInt(3, skillId);
-                            pstmt.executeUpdate();
-                        }
-                    }
-                }
+                int freelancerId = insertFreelancer(con, userId, freelancer);
+                linkFreelancerSkills(con, userId, freelancerId, skills);
                 con.commit();
             } catch (SQLException e) {
                 con.rollback();
@@ -123,37 +82,56 @@ public class AuthRepository {
     }
 
     private int insertUser(Connection con, User user) throws SQLException {
-        String userSql = "INSERT INTO users(username, password, role, is_active) VALUES (?, ?, ?, ?)";
-        try (PreparedStatement pstmt = con.prepareStatement(userSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            pstmt.setString(1, user.getUsername());
-            pstmt.setString(2, user.getPassword());
-            pstmt.setString(3, user.getRole().name());
-            pstmt.setBoolean(4, user.isActive());
-            pstmt.executeUpdate();
-            try (ResultSet rst = pstmt.getGeneratedKeys()) {
+        String sql = "INSERT INTO users(username, password, role, is_active) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement stmt = con.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, user.getPassword());
+            stmt.setString(3, user.getRole().name());
+            stmt.setBoolean(4, user.isActive());
+            stmt.executeUpdate();
+            try (ResultSet rst = stmt.getGeneratedKeys()) {
                 rst.next();
                 return rst.getInt(1);
             }
         }
     }
 
-    static int findOrCreateSkill(Connection con, String skillName) throws SQLException {
-        String selectSql = "SELECT skill_id FROM skills WHERE LOWER(skill_name) = LOWER(?)";
-        try (PreparedStatement pstmt = con.prepareStatement(selectSql)) {
-            pstmt.setString(1, skillName);
-            try (ResultSet rst = pstmt.executeQuery()) {
-                if (rst.next()) {
-                    return rst.getInt("skill_id");
-                }
-            }
-        }
-        String insertSql = "INSERT INTO skills(skill_name) VALUES (?)";
-        try (PreparedStatement pstmt = con.prepareStatement(insertSql, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            pstmt.setString(1, skillName);
-            pstmt.executeUpdate();
-            try (ResultSet rst = pstmt.getGeneratedKeys()) {
+    private int insertFreelancer(Connection con, int userId, Freelancer freelancer) throws SQLException {
+        String sql = """
+                INSERT INTO freelancer(user_id, full_name, email, phone, bio, hourly_rate, experience_years)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (PreparedStatement stmt = con.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+            stmt.setInt(1, userId);
+            stmt.setString(2, freelancer.getFullName());
+            stmt.setString(3, freelancer.getEmail());
+            stmt.setString(4, freelancer.getPhone());
+            stmt.setString(5, freelancer.getBio());
+            stmt.setDouble(6, freelancer.getHourlyRate());
+            stmt.setInt(7, freelancer.getExperienceYears());
+            stmt.executeUpdate();
+            try (ResultSet rst = stmt.getGeneratedKeys()) {
                 rst.next();
                 return rst.getInt(1);
+            }
+        }
+    }
+
+    private void linkFreelancerSkills(Connection con, int userId, int freelancerId, List<String> skills) throws SQLException {
+        if (skills == null) {
+            return;
+        }
+        String linkSql = "INSERT IGNORE INTO freelancer_skills(freelancer_user_id, freelancer_id, skill_id) VALUES (?, ?, ?)";
+        for (String skill : skills) {
+            if (skill == null || skill.isBlank()) {
+                continue;
+            }
+            int skillId = RepoHelper.findOrCreateSkill(con, skill.trim());
+            try (PreparedStatement stmt = con.prepareStatement(linkSql)) {
+                stmt.setInt(1, userId);
+                stmt.setInt(2, freelancerId);
+                stmt.setInt(3, skillId);
+                stmt.executeUpdate();
             }
         }
     }

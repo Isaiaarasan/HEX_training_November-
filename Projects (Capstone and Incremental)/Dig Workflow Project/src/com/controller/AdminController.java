@@ -3,6 +3,7 @@ package com.controller;
 import com.dao.AdminDao;
 import com.dao.impl.AdminDaoImpl;
 import com.dto.PaymentDto;
+import com.utility.InputUtil;
 
 import java.util.List;
 import java.util.Scanner;
@@ -22,13 +23,7 @@ public class AdminController {
             IO.println("0. Exit");
             IO.println("------------------------------------");
 
-            int input;
-            try {
-                input = Integer.parseInt(sc.nextLine().trim());
-            } catch (NumberFormatException e) {
-                IO.println("Invalid input. Please enter a number.");
-                continue;
-            }
+            int input = InputUtil.readInt(sc, "Choose option:");
             if (input == 0) {
                 break;
             }
@@ -36,15 +31,17 @@ public class AdminController {
                 case 1 -> adminDao.getAllClients().forEach(System.out::println);
                 case 2 -> adminDao.getAllFreelancers().forEach(System.out::println);
                 case 3 -> adminDao.getAllJobs().forEach(System.out::println);
-                case 4 -> {
-                    List<PaymentDto> payments = adminDao.getAllPayments();
-                    payments.forEach(System.out::println);
-                    double totalCommission = payments.stream().mapToDouble(PaymentDto::commission).sum();
-                    IO.println("Total Platform Commission: " + totalCommission);
-                }
+                case 4 -> showPayments();
                 case 5 -> adminDao.getAllReviews().forEach(System.out::println);
                 default -> IO.println("Invalid input, try again.");
             }
         }
+    }
+
+    private void showPayments() {
+        List<PaymentDto> payments = adminDao.getAllPayments();
+        payments.forEach(System.out::println);
+        double totalCommission = payments.stream().mapToDouble(PaymentDto::commission).sum();
+        IO.println("Total Platform Commission: " + totalCommission);
     }
 }

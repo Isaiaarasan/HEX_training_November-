@@ -21,23 +21,19 @@ public class AdminRepository {
                 JOIN users u ON c.user_id = u.id
                 ORDER BY c.client_id
                 """;
-        try (Connection con = DBConnection.dbConnect()) {
-            if (con == null) {
-                throw new InvalidInputException("Unable to connect to database.");
-            }
-            try (PreparedStatement stmt = con.prepareStatement(sql);
-                 ResultSet rst = stmt.executeQuery()) {
-                while (rst.next()) {
-                    list.add(new ClientDto(
-                            rst.getInt("client_id"),
-                            rst.getInt("user_id"),
-                            rst.getString("full_name"),
-                            rst.getString("username"),
-                            rst.getString("email"),
-                            rst.getString("phone"),
-                            rst.getString("company_name")
-                    ));
-                }
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                list.add(new ClientDto(
+                        rst.getInt("client_id"),
+                        rst.getInt("user_id"),
+                        rst.getString("full_name"),
+                        rst.getString("username"),
+                        rst.getString("email"),
+                        rst.getString("phone"),
+                        rst.getString("company_name")
+                ));
             }
         } catch (SQLException e) {
             throw new InvalidInputException("Unable to fetch clients: " + e.getMessage());
@@ -59,25 +55,21 @@ public class AdminRepository {
                          f.hourly_rate, f.experience_years
                 ORDER BY f.freelancer_id
                 """;
-        try (Connection con = DBConnection.dbConnect()) {
-            if (con == null) {
-                throw new InvalidInputException("Unable to connect to database.");
-            }
-            try (PreparedStatement stmt = con.prepareStatement(sql);
-                 ResultSet rst = stmt.executeQuery()) {
-                while (rst.next()) {
-                    list.add(new FreelancerDto(
-                            rst.getInt("freelancer_id"),
-                            rst.getInt("user_id"),
-                            rst.getString("full_name"),
-                            rst.getString("username"),
-                            rst.getString("email"),
-                            rst.getString("phone"),
-                            rst.getDouble("hourly_rate"),
-                            rst.getInt("experience_years"),
-                            rst.getString("skills")
-                    ));
-                }
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                list.add(new FreelancerDto(
+                        rst.getInt("freelancer_id"),
+                        rst.getInt("user_id"),
+                        rst.getString("full_name"),
+                        rst.getString("username"),
+                        rst.getString("email"),
+                        rst.getString("phone"),
+                        rst.getDouble("hourly_rate"),
+                        rst.getInt("experience_years"),
+                        rst.getString("skills")
+                ));
             }
         } catch (SQLException e) {
             throw new InvalidInputException("Unable to fetch freelancers: " + e.getMessage());
@@ -99,23 +91,11 @@ public class AdminRepository {
                 GROUP BY j.job_id, j.title, j.description, j.budget, j.status, c.full_name
                 ORDER BY j.job_id DESC
                 """;
-        try (Connection con = DBConnection.dbConnect()) {
-            if (con == null) {
-                throw new InvalidInputException("Unable to connect to database.");
-            }
-            try (PreparedStatement stmt = con.prepareStatement(sql);
-                 ResultSet rst = stmt.executeQuery()) {
-                while (rst.next()) {
-                    list.add(new JobDto(
-                            rst.getInt("job_id"),
-                            rst.getString("title"),
-                            rst.getString("description"),
-                            rst.getDouble("budget"),
-                            rst.getString("status"),
-                            rst.getString("client_name"),
-                            rst.getString("required_skills")
-                    ));
-                }
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                list.add(RepoHelper.mapJob(rst));
             }
         } catch (SQLException e) {
             throw new InvalidInputException("Unable to fetch jobs: " + e.getMessage());
@@ -132,22 +112,18 @@ public class AdminRepository {
                 JOIN jobs j ON p.job_id = j.job_id
                 ORDER BY p.payment_id DESC
                 """;
-        try (Connection con = DBConnection.dbConnect()) {
-            if (con == null) {
-                throw new InvalidInputException("Unable to connect to database.");
-            }
-            try (PreparedStatement stmt = con.prepareStatement(sql);
-                 ResultSet rst = stmt.executeQuery()) {
-                while (rst.next()) {
-                    list.add(new PaymentDto(
-                            rst.getInt("payment_id"),
-                            rst.getInt("contract_id"),
-                            rst.getString("job_title"),
-                            rst.getDouble("amount"),
-                            rst.getDouble("commission"),
-                            rst.getString("payment_status")
-                    ));
-                }
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                list.add(new PaymentDto(
+                        rst.getInt("payment_id"),
+                        rst.getInt("contract_id"),
+                        rst.getString("job_title"),
+                        rst.getDouble("amount"),
+                        rst.getDouble("commission"),
+                        rst.getString("payment_status")
+                ));
             }
         } catch (SQLException e) {
             throw new InvalidInputException("Unable to fetch payments: " + e.getMessage());
@@ -167,22 +143,11 @@ public class AdminRepository {
                 JOIN users u_ee ON r.reviewee_id = u_ee.id
                 ORDER BY r.review_id DESC
                 """;
-        try (Connection con = DBConnection.dbConnect()) {
-            if (con == null) {
-                throw new InvalidInputException("Unable to connect to database.");
-            }
-            try (PreparedStatement stmt = con.prepareStatement(sql);
-                 ResultSet rst = stmt.executeQuery()) {
-                while (rst.next()) {
-                    list.add(new ReviewDto(
-                            rst.getInt("review_id"),
-                            rst.getInt("contract_id"),
-                            rst.getString("reviewer_username"),
-                            rst.getString("reviewee_username"),
-                            rst.getInt("rating"),
-                            rst.getString("comment")
-                    ));
-                }
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                list.add(RepoHelper.mapReview(rst));
             }
         } catch (SQLException e) {
             throw new InvalidInputException("Unable to fetch reviews: " + e.getMessage());
