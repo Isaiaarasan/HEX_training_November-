@@ -14,4 +14,8 @@ public interface AdminDao {
     List<PaymentDto> getAllPayments();
 
     List<ReviewDto> getAllReviews();
+
+    List<UserDto> getAllUsers();
+
+    void setUserActiveStatus(int userId, boolean isActive);
 }

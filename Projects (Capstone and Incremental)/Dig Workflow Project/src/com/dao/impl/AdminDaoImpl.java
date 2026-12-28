@@ -2,6 +2,7 @@ package com.dao.impl;
 
 import com.dao.AdminDao;
 import com.dto.*;
+import com.exception.InvalidInputException;
 import com.repository.AdminRepository;
 
 import java.util.List;
@@ -32,5 +33,18 @@ public class AdminDaoImpl implements AdminDao {
     @Override
     public List<ReviewDto> getAllReviews() {
         return adminRepository.getAllReviews();
+    }
+
+    @Override
+    public List<UserDto> getAllUsers() {
+        return adminRepository.getAllUsers();
+    }
+
+    @Override
+    public void setUserActiveStatus(int userId, boolean isActive) {
+        if (userId <= 0) {
+            throw new InvalidInputException("User ID must be positive");
+        }
+        adminRepository.setUserActiveStatus(userId, isActive);
     }
 }

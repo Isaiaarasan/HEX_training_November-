@@ -154,4 +154,39 @@ public class AdminRepository {
         }
         return list;
     }
+
+    public List<UserDto> getAllUsers() {
+        List<UserDto> list = new ArrayList<>();
+        String sql = "SELECT id, username, role, is_active FROM users ORDER BY id";
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql);
+             ResultSet rst = stmt.executeQuery()) {
+            while (rst.next()) {
+                list.add(new UserDto(
+                        rst.getInt("id"),
+                        rst.getString("username"),
+                        rst.getString("role"),
+                        rst.getBoolean("is_active")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new InvalidInputException("Unable to fetch users: " + e.getMessage());
+        }
+        return list;
+    }
+
+    public void setUserActiveStatus(int userId, boolean isActive) {
+        String sql = "UPDATE users SET is_active = ? WHERE id = ?";
+        try (Connection con = DBConnection.requireConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+            stmt.setBoolean(1, isActive);
+            stmt.setInt(2, userId);
+            int updated = stmt.executeUpdate();
+            if (updated == 0) {
+                throw new InvalidInputException("User not found with ID: " + userId);
+            }
+        } catch (SQLException e) {
+            throw new InvalidInputException("Unable to update user status: " + e.getMessage());
+        }
+    }
 }
