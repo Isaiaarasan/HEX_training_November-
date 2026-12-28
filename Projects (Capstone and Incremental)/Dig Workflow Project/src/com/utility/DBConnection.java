@@ -11,20 +11,23 @@ public class DBConnection {
     static Connection con;
 
     public static Connection dbConnect() {
+        // Step 1: loading the driver
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
+            // IO.println("Driver loaded...");
         } catch (ClassNotFoundException e) {
-            IO.println("Driver issue: " + e.getMessage());
-            return null;
+            IO.println("Driver issue " + e.getMessage());
         }
 
+        // Step 2: Establish the connection
         try {
-            String url = ConfigUtil.get("db.url", "DB_URL");
-            String username = ConfigUtil.get("db.username", "DB_USERNAME");
-            String password = ConfigUtil.get("db.password", "DB_PASSWORD");
-            con = DriverManager.getConnection(url, username, password);
+            con = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/Gig_workflow",
+                    "root",
+                    "17652000");
+            // IO.println("Connection established at loc: " + con);
         } catch (Exception e) {
-            IO.println("Connection issue: " + e.getMessage());
+            IO.println("Connection issue " + e.getMessage());
             con = null;
         }
         return con;
@@ -42,9 +45,15 @@ public class DBConnection {
         try {
             if (con != null && !con.isClosed()) {
                 con.close();
+                // IO.println("Db Connection closed..");
             }
         } catch (SQLException e) {
-            IO.println("DB close issue: " + e.getMessage());
+            IO.println("DB close issue " + e.getMessage());
         }
+    }
+
+    void main() {
+        DBConnection.dbConnect();
+        DBConnection.dbClose();
     }
 }
