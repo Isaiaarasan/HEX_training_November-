@@ -36,9 +36,15 @@ public class AuthController {
             Role role = authDao.login(username, password);
             IO.println("Welcome " + username);
             switch (role) {
-                case CLIENT -> clientController.process(username);
-                case FREELANCER -> freelancerController.process(username);
-                case ADMIN -> adminController.process();
+                case CLIENT:
+                    clientController.process(username);
+                    break;
+                case FREELANCER:
+                    freelancerController.process(username);
+                    break;
+                case ADMIN:
+                    adminController.process();
+                    break;
             }
         } catch (InvalidCredentialsException e) {
             IO.println(e.getMessage());

@@ -16,10 +16,18 @@ public class GigWorkflowApp {
                 break;
             }
             switch (input) {
-                case 1 -> authController.login();
-                case 2 -> authController.registerClient();
-                case 3 -> authController.registerFreelancer();
-                default -> IO.println("Invalid option, please try again.");
+                case 1:
+                    authController.login();
+                    break;
+                case 2:
+                    authController.registerClient();
+                    break;
+                case 3:
+                    authController.registerFreelancer();
+                    break;
+                default:
+                    IO.println("Invalid option, please try again.");
+                    break;
             }
         }
         sc.close();

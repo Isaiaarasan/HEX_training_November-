@@ -31,14 +31,30 @@ public class ClientController {
                 break;
             }
             switch (input) {
-                case 1 -> postJob(username);
-                case 2 -> printList(clientDao.getClientJobs(username), "No jobs posted yet.");
-                case 3 -> viewProposalsRanked(username);
-                case 4 -> acceptProposal(username);
-                case 5 -> completeContractAndPay(username);
-                case 6 -> printList(clientDao.getClientContracts(username), "No contracts found.");
-                case 7 -> recordReview(username);
-                default -> IO.println("Invalid input, try again.");
+                case 1:
+                    postJob(username);
+                    break;
+                case 2:
+                    printList(clientDao.getClientJobs(username), "No jobs posted yet.");
+                    break;
+                case 3:
+                    viewProposalsRanked(username);
+                    break;
+                case 4:
+                    acceptProposal(username);
+                    break;
+                case 5:
+                    completeContractAndPay(username);
+                    break;
+                case 6:
+                    printList(clientDao.getClientContracts(username), "No contracts found.");
+                    break;
+                case 7:
+                    recordReview(username);
+                    break;
+                default:
+                    IO.println("Invalid input, try again.");
+                    break;
             }
         }
     }

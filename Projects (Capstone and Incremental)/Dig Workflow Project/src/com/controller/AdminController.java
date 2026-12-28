@@ -31,14 +31,30 @@ public class AdminController {
                 break;
             }
             switch (input) {
-                case 1 -> adminDao.getAllClients().forEach(System.out::println);
-                case 2 -> adminDao.getAllFreelancers().forEach(System.out::println);
-                case 3 -> adminDao.getAllJobs().forEach(System.out::println);
-                case 4 -> showPayments();
-                case 5 -> adminDao.getAllReviews().forEach(System.out::println);
-                case 6 -> adminDao.getAllUsers().forEach(System.out::println);
-                case 7 -> toggleUserStatus();
-                default -> IO.println("Invalid input, try again.");
+                case 1:
+                    adminDao.getAllClients().forEach(System.out::println);
+                    break;
+                case 2:
+                    adminDao.getAllFreelancers().forEach(System.out::println);
+                    break;
+                case 3:
+                    adminDao.getAllJobs().forEach(System.out::println);
+                    break;
+                case 4:
+                    showPayments();
+                    break;
+                case 5:
+                    adminDao.getAllReviews().forEach(System.out::println);
+                    break;
+                case 6:
+                    adminDao.getAllUsers().forEach(System.out::println);
+                    break;
+                case 7:
+                    toggleUserStatus();
+                    break;
+                default:
+                    IO.println("Invalid input, try again.");
+                    break;
             }
         }
     }

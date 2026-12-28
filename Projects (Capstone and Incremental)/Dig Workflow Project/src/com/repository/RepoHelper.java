@@ -100,7 +100,10 @@ class RepoHelper {
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {
-            throw new InvalidInputException("Failed to record review: " + e.getMessage());
+            if (e.getErrorCode() == 1062) {
+                throw new InvalidInputException("You have already submitted a review for contract ID: " + contractId);
+            }
+            throw new InvalidInputException(e.getMessage());
         }
     }
 

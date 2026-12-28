@@ -29,13 +29,27 @@ public class FreelancerController {
                 break;
             }
             switch (input) {
-                case 1 -> addSkill(username);
-                case 2 -> printList(freelancerDao.getOpenJobs(), "No open jobs available.");
-                case 3 -> submitProposal(username);
-                case 4 -> printList(freelancerDao.getMyContracts(username), "No contracts found.");
-                case 5 -> recordReview(username);
-                case 6 -> printList(freelancerDao.getMyReviews(username), "No reviews found.");
-                default -> IO.println("Invalid input, try again.");
+                case 1:
+                    addSkill(username);
+                    break;
+                case 2:
+                    printList(freelancerDao.getOpenJobs(), "No open jobs available.");
+                    break;
+                case 3:
+                    submitProposal(username);
+                    break;
+                case 4:
+                    printList(freelancerDao.getMyContracts(username), "No contracts found.");
+                    break;
+                case 5:
+                    recordReview(username);
+                    break;
+                case 6:
+                    printList(freelancerDao.getMyReviews(username), "No reviews found.");
+                    break;
+                default:
+                    IO.println("Invalid input, try again.");
+                    break;
             }
         }
     }
