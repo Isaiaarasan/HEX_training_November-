@@ -58,8 +58,7 @@ class RepoHelper {
         String insertSql = """
                 INSERT INTO reviews(client_user_id, client_id, job_id,
                                     freelancer_user_id, freelancer_id, proposal_id,
-                                    contract_id, reviewer_id, reviewee_id, rating, comment)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                    contract_id, reviewer_id, reviewee_id, rating, comment)  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
         try (Connection con = DBConnection.requireConnection()) {
