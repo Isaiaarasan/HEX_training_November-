@@ -45,7 +45,8 @@ class RepoHelper {
         }
     }
 
-    static void recordContractReview(String username, int contractId, int rating, String comment, boolean isClientReviewer) {
+    static void recordContractReview(String username, int contractId, int rating, String comment,
+            boolean isClientReviewer) {
         String ownerJoin = isClientReviewer
                 ? "JOIN users u ON c.client_user_id = u.id"
                 : "JOIN users u ON c.freelancer_user_id = u.id";
@@ -115,8 +116,7 @@ class RepoHelper {
                 rst.getDouble("budget"),
                 rst.getString("status"),
                 rst.getString("client_name"),
-                rst.getString("required_skills")
-        );
+                rst.getString("required_skills"));
     }
 
     static ContractDto mapContract(ResultSet rst) throws SQLException {
@@ -127,8 +127,7 @@ class RepoHelper {
                 rst.getString("client_name"),
                 rst.getString("freelancer_name"),
                 rst.getDouble("agreed_amount"),
-                rst.getString("status")
-        );
+                rst.getString("status"));
     }
 
     static ReviewDto mapReview(ResultSet rst) throws SQLException {
@@ -138,7 +137,6 @@ class RepoHelper {
                 rst.getString("reviewer_username"),
                 rst.getString("reviewee_username"),
                 rst.getInt("rating"),
-                rst.getString("comment")
-        );
+                rst.getString("comment"));
     }
 }
